@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Delivery Diary</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, useful, a little cheeky — a household's takeout logbook
+   IDEA: the order ticket clipped to the pass in a busy kitchen
+   PICTURE: tonight's five tickets on the rail, then a receipt for each month
+   COLOUR and TYPE: ketchup red ground, ticket white, mustard for "new"; Archivo 800 + Inter
+   LAYOUT: picks rail first, month receipt beside spend chart, top spots, sync strip */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#151110);--ink:light-dark(#1b1512,#f3ece8);--mute:light-dark(#6b5f59,#a99c95);
+--red:light-dark(#a3170f,#5a0f0a);--red2:light-dark(#c8261b,#8a1a12);--tk:light-dark(#fffdf9,#221a18);
+--line:light-dark(#e8e0da,#3a2e2a);--mus:#f2b33d;--musink:#3b2600;--ok:light-dark(#1e6b3a,#7fd39c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--red);color:#fff7f2}
+.hero h1{font-size:clamp(32px,5vw,50px)}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:22px}
+.sub{opacity:.85;margin:6px 0 0}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.ctl label{font-size:14px;opacity:.9}
+.ctl select{flex:1 1 260px;max-width:420px;background:#fff7f2;color:#1b1512;border-color:transparent}
+@media(max-width:600px){.ctl,.ctl select{width:100%;max-width:none}}
+.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:0;cursor:pointer;background:var(--mus);color:var(--musink)}
+.btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
+.btn:focus-visible,select:focus-visible{outline:3px solid var(--mus);outline-offset:2px}
+.btn[disabled]{opacity:.55;cursor:default}
+.rail{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+@media(max-width:1100px){.rail{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:720px){.rail{grid-template-columns:minmax(0,1fr)}}
+.tk{background:var(--tk);color:var(--ink);border-radius:6px;padding:18px 18px 16px;position:relative;box-shadow:0 10px 24px -14px #0008;
+ -webkit-mask:radial-gradient(circle 7px at 50% 0,#0000 98%,#000) top/22px 100% repeat-x;mask:radial-gradient(circle 7px at 50% 0,#0000 98%,#000) top/22px 100% repeat-x;display:flex;flex-direction:column;gap:8px}
+.tag{align-self:flex-start;font:600 13px Inter;padding:3px 10px;border-radius:999px;background:light-dark(#f4e9e5,#3a2a26);color:var(--red2)}
+:root[data-theme=dark] .tag{color:#ff9b8f}
+.tk.new .tag{background:var(--mus);color:var(--musink)}
+.tk h3{font-size:21px}.tk .meta{font-size:13px;color:var(--mute)}.tk p{margin:0;font-size:15px}
+.tk a{color:var(--red2);font-weight:600;font-size:14px;margin-top:auto}
+.tk.ph{min-height:190px;opacity:.6}
+.note{font-size:13px;opacity:.8;margin-top:14px}
+.grid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:clamp(26px,3vw,34px);margin-bottom:14px}
+.receipt{border:1.5px solid var(--line);border-radius:8px;padding:20px;background:var(--tk)}
+.mnav{display:flex;gap:8px;align-items:center;margin-bottom:14px}
+select{font:16px Inter;min-height:44px;flex:1;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
+.arrow{width:44px;height:44px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:18px;cursor:pointer}
+.row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px dashed var(--line)}
+.row b{font-weight:600}.row .v{text-align:right;white-space:nowrap}.row small{display:block;color:var(--mute);font-size:13px;white-space:normal}
+.big{font:800 clamp(34px,5vw,44px)/1 Archivo,sans-serif;margin:4px 0 12px}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{border-top:3px solid var(--red2);padding-top:8px}.kpi span{display:block;font-size:13px;color:var(--mute)}.kpi strong{font:800 24px Archivo,sans-serif}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}th{font-weight:600;color:var(--mute);font-size:13px}
+td.n,th.n{text-align:right;white-space:nowrap}
+.sync{background:light-dark(#f7f2ef,#1d1715);border-top:1px solid var(--line)}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;width:0;background:var(--red2);transition:width .3s}
+.err{color:var(--red2);font-weight:600}.empty{padding:28px;border:1.5px dashed #fff8;border-radius:8px;max-width:640px}
+.hide{display:none!important}
+.demo{background:var(--mus);color:var(--musink);font:600 14px Inter,sans-serif;padding:10px max(5vw,16px);text-align:center}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<div id="demo" class="demo hide">You're looking at a demo filled with made-up sample orders. The real app reads your own DoorDash and Uber Eats receipts and picks dinner for you every night.</div>
+<section class="band hero"><div class="wrap">
+ <div class="top">
+  <div><h1>Tonight's picks</h1><p class="sub" id="tonight">Five ideas for dinner, refreshed every night</p></div>
+  <div class="ctl">
+   <label for="addr">Delivering to</label>
+   <select id="addr"><option value="__all">All addresses</option></select>
+   <button class="btn" id="shuffle" disabled>New picks for tonight</button>
+  </div>
+ </div>
+ <div id="picks" class="rail">
+  <div class="tk ph"></div><div class="tk ph"></div><div class="tk ph"></div><div class="tk ph"></div><div class="tk ph"></div>
+ </div>
+ <div id="pickmsg" class="note">Three come from places you've ordered before, two are new spots picked from your patterns. New spots are AI suggestions: check they deliver to you before you get hungry.</div>
+</div></section>
+
+<section class="band" id="statsBand"><div class="wrap">
+ <div class="kpis" id="kpis"></div>
+ <div class="grid">
+  <div>
+   <h2>Month by month</h2>
+   <div class="receipt">
+    <div class="mnav"><button class="arrow" id="prev" aria-label="Previous month">‹</button><select id="month" aria-label="Month"></select><button class="arrow" id="next" aria-label="Next month">›</button></div>
+    <div id="mstats"><p class="note">Sync your receipts to fill this in.</p></div>
+   </div>
+  </div>
+  <div>
+   <h2>Spend per month</h2>
+   <div class="fig" id="chart"><svg id="svg" role="img" aria-label="Monthly delivery spend"></svg></div>
+   <p class="note">Tap a bar to open that month. Red is DoorDash, mustard is Uber Eats.</p>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+ <h2>Most ordered, all time</h2>
+ <table class="stack" id="top"><thead><tr><th>Restaurant</th><th class="n">Orders</th><th class="n">Spent</th><th class="n">Last order</th></tr></thead><tbody></tbody></table>
+</div></section>
+
+<section class="band sync" id="syncBand"><div class="wrap">
+ <div class="top" style="margin:0">
+  <div><h3 style="font-size:20px">Receipts from Gmail</h3><p class="sub" id="syncmsg">Reads your DoorDash order confirmations and Uber Eats receipts. Nothing is sent anywhere else.</p></div>
+  <button class="btn ghost" id="sync">Sync from Gmail</button>
+ </div>
+ <div class="bar hide" id="pbar"><i></i></div>
+ <p class="note" id="diag"></p>
+ <p class="note">DoorDash confirmation emails list the total and the estimated arrival window but not the items, so "fastest delivery" is the shortest estimate DoorDash gave, and "most expensive item" only covers Uber Eats orders.</p>
+</div></section>
+
+<script>
+{
+'use strict';
+const $=s=>document.querySelector(s);
+const NY='America/New_York';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pad=n=>String(n).padStart(2,'0');
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DD_Q='from:doordash.com subject:"Order Confirmation"';
+const UE_Q='from:uber.com subject:"order with Uber Eats"';
+let db=null,uid=null,mcp=null,sample=null;
+let ORDERS=new Map(),META={skip:[],lastSync:null,years:[]},PICKS={};
+let busy=false,curMonth=null,monthKeys=[];
+const dirty=new Set();
+
+const nyFmt=new Intl.DateTimeFormat('en-US',{timeZone:NY,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23',weekday:'long'});
+function ny(d){const p={};for(const x of nyFmt.formatToParts(d))p[x.type]=x.value;return{y:+p.year,m:+p.month,d:+p.day,h:+p.hour%24,mi:+p.minute,wd:p.weekday}}
+const todayKey=()=>{const p=ny(new Date());return `${p.y}-${pad(p.m)}-${pad(p.d)}`};
+const rkey=s=>String(s).toLowerCase().replace(/\(.*?\)/g,'').replace(/[^a-z0-9& ]/g,'').replace(/\s+/g,' ').replace(/^the /,'').trim();
+const shortDate=iso=>{const p=ny(new Date(iso));return `${MON[p.m-1]} ${p.d}, ${p.y}`};
+
+/* ---------- parsing ---------- */
+function parseDD(th){
+ const m=(th.messages||[])[0];if(!m)return null;
+ const r=((m.subject||'').match(/ from (.+)$/)||[])[1];
+ const b=(m.plaintextBody||'').replace(/[­͏]/g,'').replace(/\s+/g,' ');
+ const tot=b.match(/Total(?: Charged)?:?\s*\$\s?([\d,]+\.\d{2})/);
+ if(!r||!tot)return null;
+ const date=new Date(m.date||Number(m.internalDate));
+ let eta=null;const e=b.match(/order is (\d{1,2}:\d{2}\s*[AP]M)\s*-\s*(\d{1,2}:\d{2}\s*[AP]M)/i);
+ if(e){const toM=s=>{const[,h,mi,ap]=s.match(/(\d+):(\d+)\s*([AP])/i);return(+h%12+(/p/i.test(ap)?12:0))*60+ +mi};
+  const p=ny(date),om=p.h*60+p.mi;let a=toM(e[1])-om,z=toM(e[2])-om;if(a<0)a+=1440;if(z<0)z+=1440;
+  const mid=Math.round((a+z)/2);if(mid>=8&&mid<=120)eta=mid}
+ const addr=(b.match(/Your receipt ([^$]{5,120}?USA)/)||[])[1]||'';
+ return{id:th.id,s:'dd',d:date.toISOString(),r:r.trim(),t:+tot[1].replace(/,/g,''),eta,a:addr.trim(),it:[]};
+}
+function parseUE(th){
+ const msgs=th.messages||[];if(!msgs.length)return null;
+ const withTot=msgs.filter(m=>/Total/.test(m.plaintextBody||m.snippet||''));
+ const m=withTot[withTot.length-1];if(!m)return null;
+ const raw=m.plaintextBody||'',b=raw.replace(/\s+/g,' '),sn=(m.snippet||'').replace(/&#39;/g,"'").replace(/&amp;/g,'&');
+ const r=(b.match(/receipt for (.+?)\.\s*\|/)||sn.match(/receipt for (.+?)\. Total/)||b.match(/You ordered from ([^|]+?)\s*\|/)||[])[1];
+ const tot=b.match(/Total\s*\|?\s*\$\s?([\d,]+\.\d{2})/)||sn.match(/Total \$([\d,]+\.\d{2})/);
+ if(!r||!tot)return null;
+ const it=[];const re=/\|\s*(\d+)\s*\|\s*([^|\n]+?)\s*\|\s*\n+\s*\|\s*\$([\d,]+\.\d{2})\s*\|/g;let x;
+ while((x=re.exec(raw))&&it.length<40){const q=+x[1]||1,pr=+x[3].replace(/,/g,'');it.push([x[2].trim(),q,Math.round(pr/q*100)/100])}
+ const addr=(raw.match(/Delivered to\s*\|?\s*\n\s*\|\s*([^|\n]+)/)||[])[1]||'';
+ const first=msgs[0];
+ return{id:th.id,s:'ue',d:new Date(first.date||Number(first.internalDate)).toISOString(),r:r.trim(),t:+tot[1].replace(/,/g,''),eta:null,a:addr.trim(),it};
+}
+
+/* ---------- storage ---------- */
+const base=()=>`data/users/${uid}`;
+async function load(){
+ try{const c=JSON.parse(localStorage.getItem('dd-cache')||'null');if(c){c.orders.forEach(o=>ORDERS.set(o.id,o));META=c.meta||META;PICKS=c.picks||{}}}catch(e){}
+ if(!db||!uid)return;
+ try{
+  const ms=await db.doc(base()+'/meta').get();
+  const plain=v=>JSON.parse(JSON.stringify(v||{}));
+  if(ms.exists){META={skip:[],years:[],...plain(ms.data())};
+   const yrs=await Promise.all((META.years||[]).map(y=>db.doc(`${base()}/orders-${y}`).get()));
+   for(const s of yrs)if(s.exists)(plain(s.data()).list||[]).forEach(o=>ORDERS.set(o.id,o))}
+  const ps=await db.doc(base()+'/picks').get();if(ps.exists)PICKS=plain(ps.data());
+ }catch(e){console.warn('db load',e)}
+}
+function cacheLocal(){if(DEMO)return;try{localStorage.setItem('dd-cache',JSON.stringify({orders:[...ORDERS.values()],meta:META,picks:PICKS}))}catch(e){}}
+async function save(){
+ cacheLocal();if(!db||!uid)return;
+ const byY={};for(const o of ORDERS.values()){const y=o.d.slice(0,4);(byY[y]??=[]).push(o)}
+ META.years=Object.keys(byY).sort();
+ try{
+  for(const y of [...dirty]){await db.doc(`${base()}/orders-${y}`).set({list:byY[y]||[]});dirty.delete(y)}
+  await db.doc(base()+'/meta').set({skip:META.skip.slice(-3000),lastSync:META.lastSync,years:META.years,v:META.v||1});
+ }catch(e){console.warn('db save',e)}
+}
+async function savePicks(){cacheLocal();if(db&&uid)try{await db.doc(base()+'/picks').set(PICKS)}catch(e){console.warn(e)}}
+
+/* ---------- Gmail sync ---------- */
+const payload=r=>{let p=r&&r.payload!==undefined?r.payload:r;if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){}}return p||{}};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const FATAL={needs_reauth:'Gmail needs reconnecting: open claude.ai Settings → Connectors and reconnect Gmail, then sync again.',
+ server_not_connected:'Gmail isn\'t connected for this account. Add it in claude.ai Settings → Connectors, then sync again.',
+ selection_required:'You have more than one Gmail connector. Choose one when Claude asks, then sync again.',
+ not_in_manifest:'Gmail access was declined for this page. Sync again to be asked once more.',
+ approval_required:'Gmail access needs your approval. Press Sync and allow it.',
+ blocked_by_policy:'Your organization blocks this Gmail tool.',
+ not_granted:'This view can\'t reach your connectors. Open the page on claude.ai.',capability_disabled:'This view can\'t reach your connectors. Open the page on claude.ai.'};
+async function call(tool,input){
+ try{return payload(await mcp.callTool('Gmail',tool,input,{cache:false}))}
+ catch(e){if(e&&e.retryable){await sleep((e.retryAfterMs||1500)+Math.random()*800);return payload(await mcp.callTool('Gmail',tool,input,{cache:false}))}throw e}
+}
+/* Gmail search returns at most 50 threads and no next page, so walk the calendar:
+   one search per window, and any window that comes back full is split in half until it isn't. */
+const ymd=d=>`${d.getUTCFullYear()}/${pad(d.getUTCMonth()+1)}/${pad(d.getUTCDate())}`;
+async function searchWindow(q,a,b,out){
+ const p=await call('search_threads',{query:`${q} after:${ymd(a)} before:${ymd(b)}`,pageSize:50,view:'THREAD_VIEW_IDS_ONLY'});
+ const t=(p.threads||[]).filter(x=>x&&x.id);
+ const days=Math.round((b-a)/864e5);
+ if(t.length>=50&&days>1){const mid=new Date(a.getTime()+Math.floor(days/2)*864e5);await searchWindow(q,a,mid,out);await searchWindow(q,mid,b,out)}
+ else t.forEach(x=>out.add(x.id));
+ setMsg(`Finding receipts… ${out.size} found, searching ${ymd(a).slice(0,7)}`);
+}
+async function listIds(q,start){
+ const out=new Set(),end=new Date(Date.now()+2*864e5);let a=start;
+ while(a<end){const b=new Date(Date.UTC(a.getUTCFullYear()+1,0,1));await searchWindow(q,a,b<end?b:end,out);a=b}
+ return[...out];
+}
+function setMsg(t,cls){const el=$('#syncmsg');el.textContent=t;el.className='sub'+(cls?' '+cls:'')}
+async function sync(manual){
+ if(busy||!mcp)return;busy=true;$('#sync').disabled=true;
+ const started=new Date().toISOString();
+ try{
+  let start=new Date(Date.UTC(2014,0,1));
+  if(META.v===2&&META.lastSync&&ORDERS.size){const d=new Date(Date.parse(META.lastSync)-3*864e5);start=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()))}
+  setMsg('Finding receipts…');
+  const dd=(await listIds(DD_Q,start)).map(id=>[id,'dd']);
+  const ue=(await listIds(UE_Q,start)).map(id=>[id,'ue']);
+  const skip=new Set(META.skip);
+  const todo=[...dd,...ue].filter(([id])=>!ORDERS.has(id)&&!skip.has(id));
+  if(!todo.length){META.lastSync=started;META.v=2;await save();setMsg(`Up to date · ${ORDERS.size} orders · checked ${new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}`);return}
+  const bar=$('#pbar');bar.classList.remove('hide');let done=0,fails=0,sinceSave=0,stop=null;
+  const work=async()=>{while(todo.length&&!stop){const[id,src]=todo.shift();
+   try{const th=await call('get_thread',{threadId:id,messageFormat:'PLAIN_TEXT'});
+    const o=src==='dd'?parseDD(th):parseUE(th);
+    if(o){ORDERS.set(o.id,o);dirty.add(o.d.slice(0,4))}else META.skip.push(id)}
+   catch(e){if(e&&FATAL[e.code]){stop=e;break}fails++}
+   done++;sinceSave++;bar.firstElementChild.style.width=(done/(done+todo.length)*100)+'%';
+   setMsg(`Reading receipts… ${done} of ${done+todo.length}${fails?` · ${fails} couldn't be read`:''}`);
+   if(sinceSave>=60){sinceSave=0;await save();render();if(!PICKS[pickKey()]&&!picking)makePicks()}}};
+  await Promise.all([work(),work(),work(),work()]);
+  if(stop)throw stop;
+  META.lastSync=started;META.v=2;await save();render();bar.classList.add('hide');
+  setMsg(`Synced · ${ORDERS.size} orders${fails?` · ${fails} receipts couldn't be read (sync again to retry them)`:''}`);
+  if(!PICKS[pickKey()])makePicks();
+ }catch(e){console.warn(e);await save();render();setMsg(FATAL[e&&e.code]||`Sync stopped: ${e&&e.message||e}. Press Sync to pick up where it left off.`,'err')}
+ finally{busy=false;$('#sync').disabled=false;window.__diag&&window.__diag()}
+}
+
+/* ---------- stats ---------- */
+const akey=a=>String(a||'').replace(/,?\s*USA$/i,'').replace(/\s+/g,' ').trim();
+let ADDR=null;try{ADDR=localStorage.getItem('dd-addr')}catch(e){}
+const shown=()=>[...ORDERS.values()].filter(o=>ADDR==='__all'||akey(o.a)===ADDR);
+const pickKey=()=>todayKey()+'|'+ADDR;
+function fillAddr(){
+ const c=new Map(),last=new Map();
+ for(const o of ORDERS.values()){const k=akey(o.a);c.set(k,(c.get(k)||0)+1);if(!last.has(k)||o.d>last.get(k))last.set(k,o.d)}
+ const keys=[...c.keys()].sort((a,b)=>(last.get(b)>last.get(a)?1:-1));
+ if(ADDR===null||(ADDR!=='__all'&&!c.has(ADDR)))ADDR=keys[0]??'__all';
+ $('#addr').innerHTML=`<option value="__all">All addresses · ${ORDERS.size} orders</option>`+
+  keys.map(k=>`<option value="${esc(k)}">${esc(k||'Address not on receipt')} · ${c.get(k)}</option>`).join('');
+ $('#addr').value=ADDR;
+}
+function groups(list=shown()){
+ const rest=new Map();
+ for(const o of list){const k=rkey(o.r);let g=rest.get(k);
+  if(!g)rest.set(k,g={k,names:{},n:0,t:0,last:'',apps:new Set(),items:{}});
+  g.names[o.r]=(g.names[o.r]||0)+1;g.n++;g.t+=o.t;if(o.d>g.last)g.last=o.d;g.apps.add(o.s);
+  for(const[nm,q]of o.it||[])g.items[nm]=(g.items[nm]||0)+q}
+ for(const g of rest.values())g.name=Object.entries(g.names).sort((a,b)=>b[1]-a[1])[0][0];
+ return[...rest.values()].sort((a,b)=>b.n-a.n||b.t-a.t);
+}
+function byMonth(list=shown()){
+ const m=new Map();
+ for(const o of list){const p=ny(new Date(o.d)),k=`${p.y}-${pad(p.m)}`;let g=m.get(k);if(!g)m.set(k,g={k,y:p.y,mo:p.m,list:[]});g.list.push(o)}
+ return m;
+}
+function render(){
+ if(!ORDERS.size){$('#kpis').innerHTML='';return}
+ fillAddr();
+ if(!picking)$('#shuffle').disabled=false;
+ if($('#picks .empty'))$('#picks').innerHTML='<div class="tk ph"></div>'.repeat(5);
+ const all=shown();
+ if(!all.length){$('#kpis').innerHTML='';$('#mstats').innerHTML='<p class="note">No orders to this address.</p>';drawChart(new Map());$('#top tbody').innerHTML='';return}
+ const tot=all.reduce((s,o)=>s+o.t,0),first=all.reduce((a,o)=>o.d<a?o.d:a,all[0].d);
+ $('#kpis').innerHTML=[['Spent, all time',money(tot)],['Deliveries',all.length.toLocaleString()],['Average order',money(tot/all.length)],['Since',shortDate(first)]]
+  .map(([a,b])=>`<div class="kpi"><span>${a}</span><strong>${esc(b)}</strong></div>`).join('');
+ const M=byMonth();monthKeys=[...M.keys()].sort().reverse();
+ if(!curMonth||!M.has(curMonth))curMonth=monthKeys[0];
+ const sel=$('#month');sel.innerHTML=monthKeys.map(k=>{const g=M.get(k);return`<option value="${k}">${MONL[g.mo-1]} ${g.y} · ${g.list.length} order${g.list.length===1?'':'s'}</option>`}).join('');sel.value=curMonth;
+ renderMonth(M);drawChart(M);
+ $('#top tbody').innerHTML=groups().slice(0,12).map(g=>`<tr><td>${esc(g.name)}</td><td class="n">${g.n}</td><td class="n">${money(g.t)}</td><td class="n">${shortDate(g.last)}</td></tr>`).join('');
+}
+function renderMonth(M){
+ const g=M.get(curMonth);if(!g)return;const L=g.list,t=L.reduce((s,o)=>s+o.t,0);
+ const pricey=L.reduce((a,o)=>o.t>a.t?o:a,L[0]);
+ const timed=L.filter(o=>o.eta!=null),fast=timed.length?timed.reduce((a,o)=>o.eta<a.eta?o:a):null;
+ let item=null;for(const o of L)for(const[nm,,pr]of o.it||[])if(!item||pr>item.pr)item={nm,pr,r:o.r};
+ const rows=[
+  ['Deliveries',String(L.length),`${L.filter(o=>o.s==='dd').length} DoorDash · ${L.filter(o=>o.s==='ue').length} Uber Eats`],
+  ['Fastest delivery',fast?`${fast.eta} min`:'—',fast?`${fast.r}, ${shortDate(fast.d)} (DoorDash estimate)`:'No arrival estimates this month'],
+  ['Most expensive delivery',money(pricey.t),`${pricey.r}, ${shortDate(pricey.d)}`],
+  ['Most expensive item',item?money(item.pr):'—',item?`${item.nm} from ${item.r}`:'Not itemized in DoorDash emails']];
+ $('#mstats').innerHTML=`<div class="note" style="margin:0">Total spent</div><div class="big">${money(t)}</div>`+
+  rows.map(([a,b,c])=>`<div class="row"><div><b>${a}</b><small>${esc(c)}</small></div><div class="v">${esc(b)}</div></div>`).join('');
+ const i=monthKeys.indexOf(curMonth);$('#next').disabled=i<=0;$('#prev').disabled=i>=monthKeys.length-1;
+}
+let chartM=null;
+function drawChart(M){chartM=M;draw()}
+function draw(){
+ const s=$('#svg');if(!chartM||!chartM.size){s.innerHTML='';return}
+ const W=s.clientWidth,H=s.clientHeight,keys=[...chartM.keys()].sort();
+ const n=W<520?Math.min(18,keys.length):Math.min(48,keys.length),ks=keys.slice(-n);
+ const vals=ks.map(k=>{const L=chartM.get(k).list;return{k,dd:L.filter(o=>o.s==='dd').reduce((a,o)=>a+o.t,0),ue:L.filter(o=>o.s==='ue').reduce((a,o)=>a+o.t,0)}});
+ const max=Math.max(...vals.map(v=>v.dd+v.ue),1),top=Math.ceil(max/500)*500||500;
+ const L=44,B=28,T=10,bw=(W-L-4)/ks.length,y=v=>T+(H-T-B)*(1-v/top);
+ let g='';for(let i=0;i<=4;i++){const v=top*i/4,yy=y(v);g+=`<line x1="${L}" x2="${W}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${L-6}" y="${yy+4}" text-anchor="end" font-size="11" fill="var(--mute)">$${v>=1000?(v/1000)+'k':v}</text>`}
+ vals.forEach((v,i)=>{const x=L+i*bw+bw*.12,w=bw*.76,sel=v.k===curMonth;
+  g+=`<g data-k="${v.k}" style="cursor:pointer"><rect x="${L+i*bw}" y="${T}" width="${bw}" height="${H-T-B}" fill="transparent"/>`+
+   `<rect x="${x}" y="${y(v.dd)}" width="${w}" height="${H-B-y(v.dd)}" fill="${sel?'var(--ink)':'var(--red2)'}" rx="1"/>`+
+   `<rect x="${x}" y="${y(v.dd+v.ue)}" width="${w}" height="${y(v.dd)-y(v.dd+v.ue)}" fill="var(--mus)"/><title>${v.k}: ${money(v.dd+v.ue)}</title></g>`;
+  const [yr,mo]=v.k.split('-');if(+mo===1||i===0)g+=`<text x="${L+i*bw}" y="${H-8}" font-size="11" fill="var(--mute)">${yr}</text>`});
+ s.innerHTML=g;
+}
+const ro=new ResizeObserver(draw);ro.observe($('#chart'));
+$('#svg').addEventListener('click',e=>{const k=e.target.closest('g[data-k]')?.dataset.k;if(k){curMonth=k;$('#month').value=k;renderMonth(chartM);draw()}});
+$('#month').addEventListener('change',e=>{curMonth=e.target.value;renderMonth(chartM);draw()});
+$('#prev').addEventListener('click',()=>{const i=monthKeys.indexOf(curMonth);if(i<monthKeys.length-1){curMonth=monthKeys[i+1];$('#month').value=curMonth;renderMonth(chartM);draw()}});
+$('#next').addEventListener('click',()=>{const i=monthKeys.indexOf(curMonth);if(i>0){curMonth=monthKeys[i-1];$('#month').value=curMonth;renderMonth(chartM);draw()}});
+
+/* ---------- nightly picks ---------- */
+function seeded(seed){let h=0;for(const c of seed)h=(h*31+c.charCodeAt(0))|0;return()=>((h=(h*1103515245+12345)|0)>>>0)/4294967296}
+function fallbackAgain(G,n,avoid){const rnd=seeded(todayKey()),pool=G.slice(0,20).filter(g=>!avoid.has(g.k));const out=[];
+ while(out.length<n&&pool.length){const i=Math.floor(rnd()*pool.length);const g=pool.splice(i,1)[0];out.push({name:g.name,reason:`You've ordered here ${g.n} times, last on ${shortDate(g.last)}.`})}return out}
+function renderPicks(){try{renderPicks0()}catch(e){console.warn(e);$('#pickmsg').textContent='Couldn\'t show the picks: '+(e&&e.message||e)}}
+function renderPicks0(){
+ const p=PICKS[pickKey()],box=$('#picks');const t=ny(new Date());
+ $('#tonight').textContent=`${t.wd}, ${MONL[t.m-1]} ${t.d} · three old favorites, two new places`;
+ if(!p){return}
+ const G=new Map(groups().map(g=>[g.k,g]));
+ const ticket=(x,isNew)=>{const g=G.get(rkey(x.name));const url='https://www.doordash.com/search/store/'+encodeURIComponent(x.name)+'/';
+  return`<div class="tk${isNew?' new':''}"><span class="tag">${isNew?'Something new':'Order again'}</span><h3>${esc(x.name)}</h3>`+
+  `<div class="meta">${isNew?esc([x.cuisine,x.area].filter(Boolean).join(' · ')):g?`${g.n} orders · last ${esc(shortDate(g.last))} · avg ${money(g.t/g.n)}`:''}</div>`+
+  `<p>${esc(isNew?x.why:x.reason)}</p><a href="${url}" target="_blank" rel="noopener">Find it on DoorDash ↗</a></div>`};
+ box.innerHTML=p.again.map(x=>ticket(x,false)).join('')+p.fresh.map(x=>ticket(x,true)).join('');
+}
+const SERR={not_granted:'Claude isn\'t allowed on this page yet. Press "New picks for tonight" and choose Allow when asked.',
+ sampling_disabled:'Claude isn\'t available on this account right now.',
+ rate_limited:'Claude is busy or you\'ve hit a usage limit. Try again in a few minutes.',
+ session_expired:'Your Claude session expired. Sign in again on claude.ai, then retry.',
+ invalid_json:'Claude\'s answer came back garbled. Press "New picks" to try again.',
+ refused:'Claude declined that request. Try again.',
+ capability_disabled:'This view can\'t reach Claude. Open the page on claude.ai.',capability_removed:'This view can\'t reach Claude. Open the page on claude.ai.'};
+let picking=false;
+function pickLoading(on){
+ const btn=$('#shuffle');btn.disabled=on;btn.textContent=on?'Picking…':'New picks for tonight';
+ if(on&&!PICKS[pickKey()])$('#picks').innerHTML='<div class="tk ph"></div>'.repeat(5);
+ $('#picks').style.opacity=on?'.55':'1';
+}
+async function makePicks(force){
+ const G=groups();if(!G.length||picking)return;
+ const key=pickKey();if(PICKS[key]&&!force){renderPicks();return}
+ picking=true;pickLoading(true);
+ const msg=$('#pickmsg');let secs=0;const tick=setInterval(()=>{secs+=1;msg.textContent=`Claude is picking tonight's five… ${secs}s (usually 20–60s)`},1000);
+ msg.textContent='Claude is picking tonight\'s five…';
+ try{
+  const known=new Set(G.map(g=>g.k));
+  const prevKeys=Object.keys(PICKS).filter(k=>k.endsWith('|'+ADDR)&&(force||k!==key)).sort().slice(-6);
+  const avoid=new Set(prevKeys.flatMap(k=>[...(PICKS[k].again||[]),...(PICKS[k].fresh||[])].map(x=>x.name)));
+  const latest=shown().sort((a,b)=>b.d<a.d?-1:1);
+  const addr=ADDR!=='__all'&&ADDR?ADDR:(latest.find(o=>o.a)||{}).a||'New York, NY';
+  const t=ny(new Date());
+  const table=G.slice(0,60).map(g=>`${g.name} | ${g.n} | ${shortDate(g.last)} | ${money(g.t/g.n)} | ${[...g.apps].join('+')}${Object.keys(g.items).length?' | items: '+Object.entries(g.items).sort((a,b)=>b[1]-a[1]).slice(0,5).map(i=>i[0]).join(', '):''}`).join('\n');
+  const recent=latest.slice(0,20).map(o=>`${shortDate(o.d)}: ${o.r} (${money(o.t)})`).join('\n');
+  const prompt=`You recommend food delivery for one household. Tonight is ${t.wd}, ${MONL[t.m-1]} ${t.d}, ${t.y}. They want delivery to: ${addr}. The history below is for ${ADDR==='__all'?'all their addresses':'this address'}.
+
+Delivery history, most-ordered first (restaurant | times ordered | last ordered | average order | app | known items):
+${table}
+
+Their 20 most recent orders:
+${recent}
+
+Recently suggested already, so pick different ones: ${[...avoid].join(', ')||'none'}
+
+1. Pick exactly 3 "again" restaurants from the history list, copying the name exactly as written there. Mix: one clear favorite, one they liked but haven't ordered in a while, one that suits a ${t.wd} night in ${MONL[t.m-1]}. One-sentence reason each, grounded in the history.
+2. Pick exactly 2 "fresh" restaurants they have NEVER ordered from (not in the list, not another location of a chain in the list). They must be real restaurants you are confident operate and deliver near ${addr}. Infer their tastes from the history. For each: cuisine, neighborhood, and a 2-3 sentence "why" naming the patterns in their history that suggest they'd like it.
+
+Reply with only this JSON: {"again":[{"name":"","reason":""}],"fresh":[{"name":"","cuisine":"","area":"","why":""}]}`;
+  if(!sample)throw{code:'capability_disabled'};
+  let again=[],fresh=[];
+  for(let attempt=0;attempt<2&&(again.length<3||fresh.length<2);attempt++){
+   let v;try{v=await sample.json(prompt,{cache:false})}catch(e){if(e&&e.code==='invalid_json'&&attempt===0)continue;throw e}
+   if(again.length<3)for(const x of (v&&v.again)||[]){const g=x&&G.find(g=>g.k===rkey(x.name));if(g&&again.length<3&&!again.some(a=>a.name===g.name))again.push({name:g.name,reason:String(x.reason||'')})}
+   for(const x of (v&&v.fresh)||[]){if(!x||!x.name)continue;const k=rkey(x.name);
+    if(fresh.length<2&&!known.has(k)&&![...known].some(kk=>kk.length>4&&k.includes(kk))&&!fresh.some(y=>rkey(y.name)===k))
+     fresh.push({name:String(x.name),cuisine:String(x.cuisine||''),area:String(x.area||''),why:String(x.why||'')})}
+  }
+  if(again.length<3)again=again.concat(fallbackAgain(G,3-again.length,new Set(again.map(a=>rkey(a.name)))));
+  if(fresh.length<2)throw{code:'thin'};
+  PICKS[key]={again,fresh,at:new Date().toISOString()};
+  for(const k of Object.keys(PICKS).sort().slice(0,-40))delete PICKS[k];
+  renderPicks();savePicks();
+  msg.textContent='Three from places you\'ve ordered before, two new spots picked from your patterns. New spots are AI suggestions: check they deliver to you before you get hungry.';
+ }catch(e){
+  console.warn('picks',e);
+  msg.textContent=e&&e.code==='thin'?'Claude couldn\'t find two new places it was sure about. Press "New picks" to try again.':(SERR[e&&e.code]||'Couldn\'t reach Claude just now. Press "New picks" to try again.');
+  if(!PICKS[key]){PICKS[key]=null;delete PICKS[key];const p0={again:fallbackAgain(G,3,new Set()),fresh:[]};$('#picks').innerHTML='';PICKS.__tmp=p0;renderTmp(p0)}
+ }finally{clearInterval(tick);picking=false;pickLoading(false)}
+}
+function renderTmp(p){const save=PICKS[pickKey()];PICKS[pickKey()]=p;renderPicks();if(save)PICKS[pickKey()]=save;else delete PICKS[pickKey()];delete PICKS.__tmp}
+$('#shuffle').addEventListener('click',()=>DEMO?demoPicks():makePicks(true));
+$('#addr').addEventListener('change',e=>{ADDR=e.target.value;try{localStorage.setItem('dd-addr',ADDR)}catch(x){}curMonth=null;render();if(PICKS[pickKey()])renderPicks();else if(DEMO)demoPicks();else makePicks()});
+$('#sync').addEventListener('click',()=>sync(true));
+
+
+/* ---------- demo mode: used when the page runs outside Claude (e.g. GitHub Pages) ---------- */
+let DEMO=false,demoTurn=0;
+const DEMO_R=[['Lenny\'s Sandwich Shop',17,['Turkey Club','Chicken Cutlet Hero']],['Bangkok Garden',34,['Pad See Ew','Massaman Curry']],['Pizza Nostra',29,['Margherita Pie','Garlic Knots']],['Golden Wok',31,['General Tso\'s Chicken','Pork Dumplings']],['Burger Barn',19,['Double Smash Burger','Truffle Fries']],['Taqueria Sol',24,['Carnitas Tacos','Elote']],['Sakura Sushi',46,['Spicy Tuna Roll','Salmon Don']],['Mamma Rosa',38,['Rigatoni Vodka','Chicken Parm']],['Green Bowl Co.',16,['Harvest Bowl','Kale Caesar']],['Seoul Fried Chicken',33,['Soy Garlic Wings','Kimchi Fries']],['Cookie Corner',14,['Warm Cookie Box','Milk']],['Midtown Steakhouse',92,['Ribeye','Creamed Spinach']]];
+const DEMO_FRESH=[{name:'Lotus Noodle House',cuisine:'Vietnamese',area:'Sample neighborhood',why:'You order Thai and Chinese often, and pho or bun is a natural next step from Pad See Ew nights.'},{name:'Brick Oven Collective',cuisine:'Neapolitan pizza',area:'Sample neighborhood',why:'Pizza is one of your most-ordered categories; this is a step up from your usual slice spot.'},{name:'Harissa Kitchen',cuisine:'Mediterranean',area:'Sample neighborhood',why:'You mix comfort food with lighter bowls; grain bowls and shawarma sit right between the two.'},{name:'Ramen Ichi',cuisine:'Japanese ramen',area:'Sample neighborhood',why:'Your sushi orders and late-night habit point to a rich bowl of ramen on a cold night.'},{name:'Arepa Lady Express',cuisine:'Venezuelan',area:'Sample neighborhood',why:'You like handheld, cheesy comfort food: tacos and heroes are your regulars.'},{name:'Spice Route',cuisine:'Indian',area:'Sample neighborhood',why:'You order curries from your Thai spot; tikka masala and naan scratch the same itch.'}];
+function loadDemo(){
+ DEMO=true;let h=7;const rnd=()=>((h=(h*1103515245+12345)|0)>>>0)/4294967296;
+ const A=['100 Sample St, New York, NY 10001, USA','25 Example Rd, Briarcliff Manor, NY 10510, USA'];
+ const end=Date.now();let t=Date.UTC(2022,0,3,23);let i=0;
+ while(t<end){const a=t<Date.UTC(2024,5,1)?A[1]:A[0];const w=Math.pow(rnd(),1.6);const r=DEMO_R[Math.min(DEMO_R.length-1,Math.floor(w*DEMO_R.length))];
+  const ue=t<Date.UTC(2023,0,1)&&rnd()<.6,tot=Math.round(r[1]*(0.8+rnd()*0.7)*100)/100;
+  const it=ue?r[2].map((n,j)=>[n,1,Math.round(r[1]*(0.45-j*0.15)*100)/100]):[];
+  ORDERS.set('demo'+i,{id:'demo'+i,s:ue?'ue':'dd',d:new Date(t).toISOString(),r:r[0],t:tot,eta:ue?null:18+Math.floor(rnd()*35),a:a,it});
+  i++;t+=Math.floor((1+rnd()*8)*864e5)+Math.floor(rnd()*4)*3600e3}
+ ADDR=null;
+}
+function demoPicks(){
+ const G=groups();if(!G.length)return;demoTurn++;
+ const rnd=seeded(todayKey()+demoTurn+ADDR);
+ const pool=G.slice(0,10),again=[];
+ while(again.length<3&&pool.length){const g=pool.splice(Math.floor(rnd()*pool.length),1)[0];again.push({name:g.name,reason:`Ordered ${g.n} times, most recently ${shortDate(g.last)}.`})}
+ const f=DEMO_FRESH.slice(),fresh=[];while(fresh.length<2)fresh.push(f.splice(Math.floor(rnd()*f.length),1)[0]);
+ PICKS[pickKey()]={again,fresh,at:new Date().toISOString()};renderPicks();
+ $('#pickmsg').textContent='Demo: these picks come from made-up sample orders. In the real app, Claude picks from your own history every night.';
+}
+
+/* ---------- boot ---------- */
+(async()=>{
+ const [d,u,m,s]=await Promise.all(['db','user','mcp','sample'].map(n=>window.claude?claude.use(n).catch(()=>null):Promise.resolve(null)));
+ db=d;mcp=m;sample=s;try{uid=u?await u.id():null}catch(e){}
+ const diag=()=>{$('#diag').textContent=`Status: Claude ${sample?'connected':'not available in this view'} · Gmail ${mcp?'connected':'not available in this view'} · saved storage ${db&&uid?'on':'off (this browser only)'} · ${ORDERS.size} orders loaded`};
+ window.__diag=diag;
+ await load();
+ if(!ORDERS.size&&!mcp&&!db&&!sample){
+  loadDemo();render();$('#shuffle').disabled=false;demoPicks();
+  $('#demo').classList.remove('hide');$('#syncBand').classList.add('hide');return;
+ }
+ render();diag();
+ if(ORDERS.size){$('#shuffle').disabled=false;
+  const p=META.lastSync?`Last synced ${shortDate(META.lastSync)}`:'';setMsg(`${ORDERS.size} orders saved${p?' · '+p:''}`);
+  if(PICKS[pickKey()])renderPicks();else makePicks();
+  if(mcp&&(META.v!==2||!META.lastSync||Date.now()-Date.parse(META.lastSync)>6*3600e3))sync(false);
+ }else{
+  $('#picks').innerHTML='<div class="empty"><h3 style="font-size:24px;margin-bottom:8px">Start with your receipts</h3><p style="margin:0 0 14px">Press Sync to read your DoorDash and Uber Eats receipts from Gmail. The first sync reads every past order, so it takes several minutes: keep this page open. After that it only checks for new orders.</p><button class="btn" id="go">Sync from Gmail</button></div>';
+  $('#go').addEventListener('click',()=>sync(true));
+  if(!mcp)setMsg('Gmail isn\'t reachable in this view. Open the page on claude.ai to sync.','err');
+ }
+})();
+}
+</script>
+</body>
+</html>
